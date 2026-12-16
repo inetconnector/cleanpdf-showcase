@@ -1,22 +1,18 @@
-#!/usr/bin/env python3
-"""CleanPDF v1.0.0 — Zero-Dependency Python Quickstart (ctypes / Offline Sample)."""
-import ctypes
-import os
+"""CleanPDF Quickstart — Real ISO 32000-2 PDF 2.0 generation."""
+import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cleanpdf import PdfDocumentBuilder
 
-SAMPLE = Path(__file__).resolve().parents[2] / "samples" / "inputs" / "archival_dossier.json"
-
-def main() -> None:
-    payload = SAMPLE.read_text(encoding="utf-8")
-    lib_path = os.environ.get("RENDERLABELS_SDK_LIB")
-    if lib_path and Path(lib_path).is_file():
-        lib = ctypes.CDLL(lib_path)
-        print(f"Loaded native SDK library: {lib_path} ({lib})")
-    else:
-        print("CleanPDF v1.0.0 Showcase Ready")
-        print(f"Sample fixture loaded: {SAMPLE.name} ({len(payload)} bytes)")
-        print("Download native SDK archive: https://renderlabels.com/cleanpdf/cleanpdf-sdk-1.0.0.zip")
-        print("Or set RENDERLABELS_SDK_LIB=/path/to/cleanpdf_ffi.dll|.so")
+def main():
+    lib_path = sys.argv[1] if len(sys.argv) > 1 else None
+    with PdfDocumentBuilder(lib_path) as doc:
+        doc.title = "Quickstart PDF 2.0"
+        pg = doc.add_page()
+        doc.draw_text(pg, "Hello from CleanPDF!", 72, 760)
+        pdf = doc.build()
+        assert pdf.startswith(b"%PDF-") and doc.page_count == 1
+        print(f"PASS cleanpdf quickstart: pages={doc.page_count}, pdf={len(pdf)}B")
 
 if __name__ == "__main__":
     main()
